@@ -1,0 +1,21 @@
+# Smoke test: checks the harness works, using synthetic audio and a fake model.
+# First run:  asr-eval toy-data data/toy
+run_name: smoke
+output_dir: results
+seed: 0
+normalizer: basic
+
+dataset:
+  manifest: data/toy/manifest.jsonl
+  limit: null            # null = use every sample
+
+models:
+  - name: always-cat
+    type: constant
+    text: "The cat sat on the mat."
+  - name: always-empty
+    type: constant
+    text: ""
+
+report:
+  worst_examples: 5

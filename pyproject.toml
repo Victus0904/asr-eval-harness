@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asr-eval"
+version = "0.1.0"
+description = "A small, readable evaluation harness for speech recognition (ASR) models."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "pyyaml",
+    "soundfile",
+    "scipy",
+    "jiwer>=3.0",
+]
+
+[project.optional-dependencies]
+# Real models (Whisper, wav2vec2) via Hugging Face.
+hf = ["torch", "transformers>=4.40"]
+dev = ["pytest"]
+
+[project.scripts]
+asr-eval = "asr_eval.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["asr_eval*"]

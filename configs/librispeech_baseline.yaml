@@ -1,0 +1,37 @@
+# Baseline: two model families on a 200-utterance subset of LibriSpeech test-clean.
+# First run:  python scripts/prepare_librispeech.py --subset test-clean
+# Needs:      pip install -e ".[hf]"
+run_name: librispeech-baseline
+output_dir: results
+seed: 0
+normalizer: basic
+
+dataset:
+  manifest: data/librispeech/test-clean/manifest.jsonl
+  limit: 200             # random subset, fixed by `seed`; null for all 2,620
+
+models:
+  # Encoder-decoder (Whisper). Multilingual checkpoints: fix language and task.
+  - name: whisper-tiny
+    type: hf_pipeline
+    model_id: openai/whisper-tiny
+    revision: null       # set to a commit hash to pin the exact weights
+    device: cpu          # "cuda:0" on a GPU, "mps" on Apple silicon
+    generate_kwargs: {language: en, task: transcribe}
+
+  - name: whisper-base
+    type: hf_pipeline
+    model_id: openai/whisper-base
+    revision: null
+    device: cpu
+    generate_kwargs: {language: en, task: transcribe}
+
+  # CTC model (wav2vec 2.0), fine-tuned on LibriSpeech: expect it to look strong here.
+  - name: wav2vec2-base-960h
+    type: hf_pipeline
+    model_id: facebook/wav2vec2-base-960h
+    revision: null
+    device: cpu
+
+report:
+  worst_examples: 10
